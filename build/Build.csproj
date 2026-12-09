@@ -10,7 +10,6 @@
         <NukeScriptDirectory>..</NukeScriptDirectory>
         <NukeTelemetryVersion>1</NukeTelemetryVersion>
         <Configurations>Release;Debug</Configurations>
-        <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Nuke.Common" Version="9.0.4" />
