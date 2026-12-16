@@ -12,25 +12,34 @@
             2019\ 2020\ ... 2027\           that Revit year's build and its dependencies
 
     When Revit starts, the loader reads the running Revit version and loads the
-    build from the folder with that year's name. To support a new Revit year
-    (e.g. 2028), add it to -Years once the project has a 'Release R28'
-    configuration. The loader and the .addin file do not change.
+    build from the folder with that year's name.
+
+    The Revit years are read from AddInManager.sln: every 'Release Rxx'
+    solution configuration is one year (Release R27 -> 2027). When the
+    original project adds Revit 2028 ('Release R28'), sync the fork, merge
+    into this branch and run the script again; 2028 is picked up on its own.
+    The loader and the .addin file do not change.
 
     This script only writes inside this repository. It never copies anything
     to the S: drive or the add-in registry; you copy the package there yourself.
 
 .EXAMPLE
     .\ema\Build-EmaPackage.ps1
-    Build Revit 2019-2027 and package them in output\EmaPackage.
+    Build every Revit year the solution supports and package them in output\EmaPackage.
 
 .EXAMPLE
-    .\ema\Build-EmaPackage.ps1 -Years (2019..2028) -AddinVersion 2
-    Include Revit 2028 and write <AddinVersion>2</AddinVersion> into the .addin.
+    .\ema\Build-EmaPackage.ps1 -AddinVersion 2
+    Same, and write <AddinVersion>2</AddinVersion> into the .addin.
+
+.EXAMPLE
+    .\ema\Build-EmaPackage.ps1 -Years 2024,2025
+    Build only some years (quick test builds).
 #>
 [CmdletBinding()]
 param(
-    # Revit years to build and package.
-    [int[]]$Years = 2019..2027,
+    # Revit years to build and package. Default: every 'Release Rxx'
+    # configuration in AddInManager.sln.
+    [int[]]$Years,
 
     # Optional value written as <AddinVersion> in the .addin file. The EMA Addin
     # Launcher and admin dashboard show it as the add-in version (default "0").
@@ -57,6 +66,16 @@ function Get-YearOutputDir([int]$Year) {
     Join-Path $ProjectDir ('bin\AddIn {0} {1}\{2}' -f $Year, (Get-ConfigName $Year), $Name)
 }
 
+function Get-SolutionYears {
+    # Lines like "Release R27|Any CPU = Release R27|Any CPU" in the
+    # SolutionConfigurationPlatforms section, one per Revit version.
+    $years = Select-String -Path $Solution -Pattern '^\s*Release R(\d{2})\|' |
+        ForEach-Object { 2000 + [int]$_.Matches[0].Groups[1].Value } |
+        Sort-Object -Unique
+    if (-not $years) { throw "No 'Release Rxx' configurations found in $Solution." }
+    $years
+}
+
 function Get-MSBuild {
     # Newest Visual Studio by version: Revit 2027 (.NET 10) needs VS 2026 or later.
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -74,6 +93,11 @@ function Get-MSBuild {
 function Invoke-MSBuild([string]$MSBuild, [string]$Target, [string]$Configuration) {
     & $MSBuild $Target /t:Rebuild /restore "/p:Configuration=$Configuration" /v:m /nologo /m /nr:false
     if ($LASTEXITCODE -ne 0) { throw "Build failed: $Target [$Configuration] (exit code $LASTEXITCODE)." }
+}
+
+if (-not $Years) {
+    $Years = Get-SolutionYears
+    Write-Host "Revit years from AddInManager.sln: $($Years -join ', ')" -ForegroundColor DarkGray
 }
 
 # ------------------------------------------------------------------ 1. Build
