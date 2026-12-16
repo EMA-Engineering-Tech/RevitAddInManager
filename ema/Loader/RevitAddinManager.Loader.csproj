@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    EMA version-aware loader for RevitAddinManager.
+
+    netstandard2.0 loads in both .NET Framework 4.8 (Revit 2019-2024) and
+    .NET 8/10+ (Revit 2025 onward), so this one DLL serves every Revit year.
+    It is compiled against the oldest Revit API (2019). The Revit API
+    assemblies are not strong-named, so .NET Framework ignores their version
+    and .NET 8+ accepts the newer version Revit has loaded.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>RevitAddinManager.Loader</AssemblyName>
+    <RootNamespace>EMA.RevitAddinManagerLoader</RootNamespace>
+    <Version>1.0.0</Version>
+    <Company>EMA Engineering</Company>
+    <Product>RevitAddinManager Loader</Product>
+    <DebugType>none</DebugType>
+    <!-- The Revit API packages ship net47 reference assemblies only. -->
+    <AssetTargetFallback>net48</AssetTargetFallback>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+    <!-- Revit's API DLLs are x64; this AnyCPU loader only ever runs inside 64-bit Revit. -->
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2019.2.60" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2019.2.60" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
