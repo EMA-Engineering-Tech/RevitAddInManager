@@ -11,7 +11,8 @@ changed, so updates from the original project merge cleanly.
 | `Loader\` | The version-aware loader (`RevitAddinManager.Loader.dll`) |
 | `RevitAddinManager.addin` | Manifest that points Revit at the loader |
 
-Neither script writes to the S: drive. Copying to the registry is always done by hand.
+Neither script writes to a network drive or the add-in registry. Copying to the registry is
+always done by hand.
 
 ## How it works
 
@@ -54,11 +55,12 @@ If PowerShell refuses to run scripts, first run `Set-ExecutionPolicy -Scope Proc
    ```
    Open each Revit version: **Add-Ins > External Tools > Add-in Manager**. Try Add-In Manager
    (Manual Mode) and Bip Checker. If something fails, check `loader.log`.
-3. **Copy to the registry by hand**, starting with `S:\BasesRevitAddinsRegistry\Testing\`:
+3. **Copy to the registry by hand**, starting with the registry's **testing** folder:
    - back up the current `RevitAddinManager.addin` and `RevitAddinManager*` folders,
    - copy in `RevitAddinManager.addin` and the `RevitAddinManager` folder from `output\EmaPackage\`,
    - remove any old `RevitAddinManager_<year>` folders (the old per-year layout).
-4. **Pilot** with one user through the EMA Addin Launcher, then do the same copy into `All Versions\`.
+4. **Pilot** with one user through the EMA Addin Launcher, then do the same copy into the
+   registry's **production** folder.
    Users get the update automatically because the files on the registry are newer.
 
 ## Adding a new Revit version (e.g. Revit 2028)
@@ -115,7 +117,7 @@ Check Add-in Manager in Revit 2028, and in 2027 to confirm nothing broke.
 ### 4. Release
 
 Copy to the registry by hand as in **Build, test, release** step 3. The only new thing in the
-package is the `2028\` folder. Pilot with one user, then copy to `All Versions\`.
+package is the `2028\` folder. Pilot with one user, then copy to the production folder.
 
 ### 5. What users do
 

@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Installs the package from output\EmaPackage into YOUR OWN Revit add-ins
-    folder, so you can test it in each Revit version before it goes on S:.
+    folder, so you can test it in each Revit version before it goes on the
+    add-in registry.
 
 .DESCRIPTION
     For each Revit year it replaces
@@ -10,7 +11,7 @@
     with the package, after backing up what is there to
     output\LocalBackup\<timestamp>\<year>\.
 
-    Only your local add-ins folder is changed. Nothing is written to S:.
+    Only your local add-ins folder is changed. Network drives are refused.
     Close Revit before running it.
 
 .EXAMPLE
@@ -34,7 +35,10 @@ $RepoRoot = Split-Path $PSScriptRoot -Parent
 $Package = Join-Path $RepoRoot 'output\EmaPackage'
 
 if (-not (Test-Path (Join-Path $Package "$Name.addin"))) { throw "No package in $Package. Run .\ema\Build-EmaPackage.ps1 first." }
-if ($AddinsRoot -match '^[Ss]:' -or $AddinsRoot -like '\\*') { throw "Refusing to install into '$AddinsRoot': this script only installs into a local add-ins folder." }
+$root = [IO.Path]::GetPathRoot([IO.Path]::GetFullPath($AddinsRoot))
+if ($root -like '\\*' -or [IO.DriveInfo]::new($root).DriveType -eq [IO.DriveType]::Network) {
+    throw "Refusing to install into '$AddinsRoot': it is on a network drive. This script only installs into a local add-ins folder."
+}
 if (Get-Process Revit -ErrorAction SilentlyContinue) { throw 'Close Revit before installing.' }
 
 if (-not $Years) {

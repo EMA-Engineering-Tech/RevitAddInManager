@@ -21,7 +21,7 @@
     The loader and the .addin file do not change.
 
     This script only writes inside this repository. It never copies anything
-    to the S: drive or the add-in registry; you copy the package there yourself.
+    to a network drive or the add-in registry; you copy the package there yourself.
 
 .EXAMPLE
     .\ema\Build-EmaPackage.ps1
@@ -170,4 +170,4 @@ Get-ChildItem $Package -Recurse | ForEach-Object {
 }
 
 Write-Host "`nDone. Package: $Package" -ForegroundColor Green
-Write-Host 'Nothing was copied to the S: drive. Copy RevitAddinManager.addin and the RevitAddinManager folder to the registry yourself.' -ForegroundColor Yellow
+Write-Host 'Nothing was copied to the add-in registry. Copy RevitAddinManager.addin and the RevitAddinManager folder to the registry yourself.' -ForegroundColor Yellow
